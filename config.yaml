@@ -1,0 +1,378 @@
+# ══════════════════════════════════════════════════════════════════════════
+#  CardWatch — WHAT to look for, WHERE to look, and HOW to tell you.
+#
+#  This is the only file you need to edit. Lines starting with # are notes.
+#  Indentation matters (use spaces, not tabs). After editing, the next check
+#  picks the change up automatically.
+#
+#  Passwords/keys never go in here — they are written as ${NAME} and the real
+#  value lives in GitHub "Secrets" (or a local .env file).
+# ══════════════════════════════════════════════════════════════════════════
+
+
+# ─── 1. SEARCHES ── what you want to be told about ─────────────────────────
+#
+#  queries              what gets typed into each site's search box.
+#                       "en" queries go to English sites, "ja" to Japanese ones.
+#  title_must_contain   every line must be satisfied by the listing title;
+#                       inside [ ] any ONE of the words is enough.
+#                       "@name" pulls in a word list from section 2.
+#                       "re:..." is a regular expression (advanced).
+#  title_must_not_contain   any hit rejects the listing.
+#  price_gbp            optional min / max, always in pounds (other currencies
+#                       are converted for you).
+#  priority             high | normal | low   (low = silent notification)
+#  enabled: false       switches a search off without deleting it.
+
+searches:
+
+  # ── 1. Vintage Ultimate Rares ────────────────────────────────────────────
+  - name: Vintage Ultimate Rare (English print)
+    enabled: true
+    priority: high
+    sites: [ebay_uk, vinted_uk]
+    queries:
+      en:
+        - yugioh ultimate rare
+        - yu-gi-oh ultimate rare
+    title_must_contain:
+      - [ultimate, "ulti rare", "re:\\butr\\b"]
+      - "@vintage_ultimate_sets"      # delete this line to get ultimates from ANY era
+    title_must_not_contain: ["@junk"]
+    price_gbp: {min: 15}
+
+  - name: Vintage Ultimate Rare (English print, Japanese sites)
+    enabled: true
+    priority: high
+    sites: [mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma]
+    queries:
+      ja:
+        - 遊戯王 英語版 レリーフ          # レリーフ ("relief") is what Japan calls an Ultimate Rare
+        - 遊戯王 英語 アルティメット
+    title_must_contain:
+      - [レリーフ, アルティメット, ultimate]
+      - [英語, 英版, 北米, EU版, "re:[a-z0-9]{3,4}-en\\d{3}", "@vintage_ultimate_sets"]
+    title_must_not_contain: ["@junk", "@modern_words"]
+    price_gbp: {min: 15}
+
+  - name: Vintage Ultimate Rare (Japanese print レリーフ)
+    enabled: false                    # OFF: I wasn't sure you collect Japanese-language cards. Set true if you do.
+    priority: normal
+    sites: [mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma]
+    queries:
+      ja:
+        - 遊戯王 レリーフ
+        - 遊戯王 アルティメットレア
+    title_must_contain:
+      - [レリーフ, アルティメット, ultimate]
+    title_must_not_contain: ["@junk", "@modern_words"]
+    # Japanese titles rarely carry a set code, so "vintage" can't be enforced by
+    # set here and this search is BUSY. The price floor is what keeps modern
+    # bulk out — raise it if you get too many alerts.
+    price_gbp: {min: 40}
+
+  # ── 2. Vintage Asian-English ─────────────────────────────────────────────
+  - name: Asian English (vintage)
+    enabled: true
+    priority: normal
+    sites: [ebay_uk, ebay_asia, mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma, carousell_sg]
+    queries:
+      en:
+        - yugioh asian english
+        - yu-gi-oh asian english
+      ja:
+        - 遊戯王 アジア版                # アジア版 = "Asia edition"
+        - 遊戯王 亜英                    # 亜英 = collector shorthand for Asian English
+        - 遊戯王 アジア 英語
+    title_must_contain:
+      - "@asian_english"
+    title_must_not_contain: ["@junk", "@modern_sets", "@modern_words"]
+    price_gbp: {min: 15}
+
+  - name: ★ Asian English ULTIMATE RARE
+    enabled: true
+    priority: high
+    sites: [ebay_uk, ebay_asia, mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma, carousell_sg]
+    queries:
+      en:
+        - asian english ultimate rare
+      ja:
+        - 遊戯王 アジア レリーフ
+    title_must_contain:
+      - "@asian_english"
+      - [ultimate, "re:\\butr\\b", レリーフ, アルティメット]
+    title_must_not_contain: ["@junk", "@modern_sets", "@modern_words"]
+
+  # ── 3. Sealed vintage Asian-English product ──────────────────────────────
+  - name: Sealed Asian English product
+    enabled: true
+    priority: high
+    sites: [ebay_uk, ebay_asia, mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma, carousell_sg]
+    queries:
+      en:
+        - asian english booster box
+      ja:
+        - 遊戯王 アジア 未開封            # 未開封 = unopened
+    title_must_contain:
+      - "@asian_english"
+      - "@sealed"
+    title_must_not_contain: ["@junk", "@modern_sets", "@modern_words"]
+    price_gbp: {min: 20}
+
+  # ── 4. Legend of Blue Eyes 1st Edition ultra rares ───────────────────────
+  - name: LOB 1st Edition Ultra Rare
+    enabled: true
+    priority: high
+    sites: [ebay_uk, vinted_uk]
+    queries:
+      en:
+        - yugioh LOB 1st edition
+        - yu-gi-oh LOB 1st edition
+        - legend of blue eyes 1st edition
+        - blue-eyes white dragon LOB 1st
+        - dark magician LOB 1st
+        - exodia LOB 1st
+    title_must_contain:
+      - "@lob"
+      - ["1st", "first edition", "first ed"]
+      - "@lob_ultra_rares"            # delete this line to see EVERY LOB 1st Edition card
+    title_must_not_contain: ["@junk", unlimited, "25th", anniversary, reprint, "legendary collection"]
+    price_gbp: {min: 20}
+
+
+# ─── 2. WORD LISTS ── reusable lists referenced above as "@name" ────────────
+#
+#  match: token  = whole code only, so SOD matches "SOD-EN006" but not "episode".
+#  You know these sets far better than I do — treat the lists as a starting
+#  point and prune/extend freely.
+
+term_lists:
+
+  vintage_ultimate_sets:        # booster sets from the 2004–2011 Ultimate Rare era
+    match: token
+    terms: [SOD, RDS, FET, TLM, CRV, EEN, SOI, EOJ, POTD, CDIP, STON, FOTB, TAEV,
+            GLAS, PTDN, LODT, TDGS, CSOC, CRMS, RGBT, ANPR, SOVR, ABPF, TSHD,
+            DREV, STBL, STOR, EXVC]
+
+  asian_english:
+    - asian english
+    - asia english
+    - asian-english
+    - アジア
+    - 亜英
+    - 亜版
+    - "re:-ae\\d{3}"            # an Asian-English card number, e.g. SOD-AE010
+
+  sealed:
+    - sealed
+    - unopened
+    - box                       # booster box, display box, 1BOX ...
+    - pack
+    - 未開封                     # unopened
+    - ボックス
+    - パック
+    - シュリンク                 # shrink-wrap
+    - カートン                   # carton / case
+
+  lob:
+    match: token
+    terms: [LOB, "legend of blue eyes", "re:\\blob-?(e|en)?\\d{3}\\b"]
+
+  lob_ultra_rares:              # the ten Ultra Rares of Legend of Blue Eyes White Dragon — please sanity-check
+    - ultra
+    - blue-eyes white dragon
+    - blue eyes white dragon
+    - dark magician
+    - red-eyes
+    - red eyes b
+    - gaia the fierce knight
+    - exodia
+    - left arm of the forbidden
+    - right arm of the forbidden
+    - left leg of the forbidden
+    - right leg of the forbidden
+    - monster reborn
+    - "re:\\blob-?(e|en)?(001|005|006|070|118|120|121|122|123|124)\\b"
+
+  modern_sets:                  # used to keep modern Asian-English reprints out
+    match: token
+    terms: [DUNE, AGOV, PHNI, LEDE, ROTA, SUDA, ALIN, DOOD, BLZD, TFTV,
+            ES01, CR01, CR02, CR03, CR04, CR05, CR06, CR07, CR08, CR09,
+            "re:\\binfo-ae"]      # INFO needs its hyphen, or the word "info" would match
+
+  modern_words:                 # tell-tale words of modern releases
+    - 25th
+    - quarter century
+    - クオーターセンチュリー
+    - クオシク
+    - rush duel
+    - ラッシュデュエル
+
+  junk:
+    - proxy
+    - orica
+    - オリカ
+    - custom
+    - replica
+    - レプリカ
+    - fan made
+    - 自作
+    - playmat
+    - プレイマット
+    - sleeve
+    - スリーブ
+    - empty box
+    - 空箱
+    - deck box
+    - デッキケース
+    - master duel
+    - duel links
+
+
+# ─── 3. SITES ── where to look ──────────────────────────────────────────────
+#
+#  enabled        true / false
+#  every_seconds  how often to check this site (it can't be checked more often
+#                 than the watcher itself runs — every ~5 min on GitHub Actions)
+#  language       which queries it receives (en / ja)
+#
+#  To ADD A NEW SITE: copy any "type: page" block, then in your own browser run
+#  a search on that site, sort by newest, and copy the address bar into
+#  search_url — replacing your keywords with {query}. item_link_pattern is the
+#  part of a listing's address that is the same for every listing, with ( )
+#  around the bit that is the listing's id.
+
+sites:
+
+  ebay_uk:
+    type: ebay
+    enabled: true
+    label: eBay UK
+    language: en
+    every_seconds: 300                    # 12 queries every 5 min ≈ 3,500 API calls a day; eBay's allowance is shown in your developer dashboard
+    marketplace: EBAY_GB
+    item_location_countries: [GB]         # UK-located listings only
+    buying_options: [FIXED_PRICE, AUCTION]
+    client_id: ${EBAY_CLIENT_ID}
+    client_secret: ${EBAY_CLIENT_SECRET}
+
+  ebay_asia:                              # where most Asian-English cards are sold from
+    type: ebay
+    enabled: false                        # you asked for UK-only eBay; flip to true to add this
+    label: eBay (Asia sellers)
+    language: en
+    every_seconds: 900
+    marketplace: EBAY_GB                  # i.e. listings visible/shippable to a UK buyer
+    item_location_countries: [SG, MY, HK, PH, TW, TH]
+    buying_options: [FIXED_PRICE, AUCTION]
+    client_id: ${EBAY_CLIENT_ID}
+    client_secret: ${EBAY_CLIENT_SECRET}
+
+  mercari_jp:                             # unofficial: uses the same search call Mercari's own website makes
+    type: mercari
+    enabled: true
+    label: Mercari Japan
+    language: ja
+    every_seconds: 120
+    buy_link: "https://buyee.jp/mercari/item/{id}"     # alert links straight to the Buyee purchase page
+
+  # ── The three sites below are OFF until you decide (see README, "Japanese sites") ──
+  # Their rules ask robots not to read search pages, and Buyee refused my automated
+  # test requests, so I could not confirm them working. To try one: set enabled: true,
+  # then Actions -> "CardWatch tools" -> check. If a search_url needs correcting, run
+  # the search in your own browser, sort by NEWEST, and paste the address here with
+  # your keywords replaced by {query}. If the check says "refused", try fetch: browser.
+
+  jdirect_fleamarket:                     # Yahoo! Flea Market, read through Buyee (Yahoo Japan itself is blocked in the UK)
+    type: page
+    enabled: false
+    label: JDirect Fleamarket (Buyee)
+    language: ja
+    currency: JPY
+    every_seconds: 300
+    fetch: http
+    search_url: "https://buyee.jp/paypayfleamarket/search?keyword={query}&status=on_sale"
+    item_link_pattern: "/paypayfleamarket/item/([A-Za-z0-9_-]+)"
+
+  yahoo_auctions_jp:                      # JDirectItems Auction (Yahoo! Auctions Japan) through Buyee
+    type: page
+    enabled: false
+    label: JDirect Auction (Buyee)
+    language: ja
+    currency: JPY
+    every_seconds: 600
+    fetch: http
+    search_url: "https://buyee.jp/item/search/query/{query}"
+    item_link_pattern: "/item/(?:yahoo|jdirectitems)/auction/([A-Za-z0-9]+)"
+
+  rakuma:
+    type: page
+    enabled: false
+    label: Rakuma
+    language: ja
+    currency: JPY
+    every_seconds: 600
+    fetch: http
+    search_url: "https://fril.jp/s?query={query}&sort=created_at&order=desc&transaction=selling"
+    item_link_pattern: "item\\.fril\\.jp/([0-9a-f]{16,})"
+
+  vinted_uk:
+    type: page
+    enabled: false                        # needs fetch: browser (the page is built by JavaScript)
+    label: Vinted UK
+    language: en
+    currency: GBP
+    every_seconds: 600
+    fetch: browser
+    search_url: "https://www.vinted.co.uk/catalog?search_text={query}&order=newest_first"
+    item_link_pattern: "/items/(\\d+)"
+
+  carousell_sg:                           # Singapore — the home market for Asian-English cards
+    type: page
+    enabled: false                        # needs fetch: browser, and Carousell is strict about bots
+    label: Carousell SG
+    language: en
+    currency: SGD
+    every_seconds: 900
+    fetch: browser
+    search_url: "https://www.carousell.sg/search/{query}?addRecent=false&sort_by=3"
+    item_link_pattern: "/p/[^/?#]*?-(\\d{6,})/?"
+
+
+# ─── 4. NOTIFICATIONS ── how you get told ───────────────────────────────────
+#  Turn on as many as you like. Telegram gives the nicest phone alert
+#  (photo + price + tap-to-open).
+
+notifications:
+
+  telegram:
+    enabled: true
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: ${TELEGRAM_CHAT_ID}
+
+  ntfy:                         # free push app, no account: https://ntfy.sh
+    enabled: false
+    server: https://ntfy.sh
+    topic: ${NTFY_TOPIC}        # pick a long random name — anyone who knows it can read your alerts
+
+  email:
+    enabled: false
+    smtp_host: smtp.gmail.com
+    smtp_port: 465
+    username: ${EMAIL_USERNAME}
+    password: ${EMAIL_APP_PASSWORD}     # a Gmail "app password", not your real one
+    to: ${EMAIL_TO}
+
+  discord:
+    enabled: false
+    webhook_url: ${DISCORD_WEBHOOK_URL}
+
+
+# ─── 5. GENERAL SETTINGS ────────────────────────────────────────────────────
+
+settings:
+  notify_on_first_run: false    # the first time a query runs, existing listings are remembered silently (no flood)
+  max_listing_age_hours: 24     # ignore "new to us" listings that were actually posted long ago (where the site says)
+  failures_before_alert: 5      # message you if a site fails this many checks in a row
+  fx_auto_update: true          # fetch exchange rates daily; the numbers below are only the fallback
+  fx_rates: {JPY: 0.005, USD: 0.76, EUR: 0.86, SGD: 0.58, HKD: 0.097, MYR: 0.18}   # £ per 1 unit

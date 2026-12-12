@@ -1,0 +1,7 @@
+requests>=2.31
+PyYAML>=6.0
+beautifulsoup4>=4.12
+lxml>=5.0
+cryptography>=42.0
+# Optional - only needed for sites with "fetch: browser" (Vinted, Carousell, or any site that blocks plain requests):
+#   pip install playwright && playwright install chromium
