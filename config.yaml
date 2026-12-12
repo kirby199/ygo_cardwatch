@@ -283,7 +283,7 @@ sites:
 
   jdirect_fleamarket:                     # Yahoo! Flea Market, read through Buyee (Yahoo Japan itself is blocked in the UK)
     type: page
-    enabled: true
+    enabled: false
     label: JDirect Fleamarket (Buyee)
     language: ja
     currency: JPY
@@ -294,7 +294,7 @@ sites:
 
   yahoo_auctions_jp:                      # JDirectItems Auction (Yahoo! Auctions Japan) through Buyee
     type: page
-    enabled: true
+    enabled: false
     label: JDirect Auction (Buyee)
     language: ja
     currency: JPY
@@ -305,7 +305,7 @@ sites:
 
   rakuma:
     type: page
-    enabled: true
+    enabled: false
     label: Rakuma
     language: ja
     currency: JPY
