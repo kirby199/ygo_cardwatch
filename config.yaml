@@ -33,13 +33,11 @@ searches:
     sites: [ebay_uk, vinted_uk]
     queries:
       en:
-        - yugioh ultimate rare
-        - yu-gi-oh ultimate rare
+        - yugioh ultimate
+        - yu-gi-oh ultimate
     title_must_contain:
-      - [ultimate, "ulti rare", "re:\\butr\\b"]
-      - "@vintage_ultimate_sets"      # delete this line to get ultimates from ANY era
     title_must_not_contain: ["@junk"]
-    price_gbp: {min: 15}
+    price_gbp: {min: 10}
 
   - name: Vintage Ultimate Rare (English print, Japanese sites)
     enabled: true
@@ -47,13 +45,13 @@ searches:
     sites: [mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma]
     queries:
       ja:
-        - 遊戯王 英語版 レリーフ          # レリーフ ("relief") is what Japan calls an Ultimate Rare
+        - 遊戯王 レリーフ 1st         # レリーフ ("relief") is what Japan calls an Ultimate Rare
         - 遊戯王 英語 アルティメット
     title_must_contain:
       - [レリーフ, アルティメット, ultimate]
       - [英語, 英版, 北米, EU版, "re:[a-z0-9]{3,4}-en\\d{3}", "@vintage_ultimate_sets"]
     title_must_not_contain: ["@junk", "@modern_words"]
-    price_gbp: {min: 15}
+    price_gbp: {min: 10}
 
   - name: Vintage Ultimate Rare (Japanese print レリーフ)
     enabled: false                    # OFF: I wasn't sure you collect Japanese-language cards. Set true if you do.
@@ -84,13 +82,13 @@ searches:
         - 遊戯王 アジア版                # アジア版 = "Asia edition"
         - 遊戯王 亜英                    # 亜英 = collector shorthand for Asian English
         - 遊戯王 アジア 英語
+        - 旧アジア
     title_must_contain:
-      - "@asian_english"
     title_must_not_contain: ["@junk", "@modern_sets", "@modern_words"]
     price_gbp: {min: 15}
 
   - name: ★ Asian English ULTIMATE RARE
-    enabled: true
+    enabled: false
     priority: high
     sites: [ebay_uk, ebay_asia, mercari_jp, jdirect_fleamarket, yahoo_auctions_jp, rakuma, carousell_sg]
     queries:
@@ -112,7 +110,7 @@ searches:
       en:
         - asian english booster box
       ja:
-        - 遊戯王 アジア 未開封            # 未開封 = unopened
+        - 遊戯王 未開封            # 未開封 = unopened
     title_must_contain:
       - "@asian_english"
       - "@sealed"
@@ -126,7 +124,7 @@ searches:
     sites: [ebay_uk, vinted_uk]
     queries:
       en:
-        - yugioh LOB 1st edition
+        - yugioh LOB 1st
         - yu-gi-oh LOB 1st edition
         - legend of blue eyes 1st edition
         - blue-eyes white dragon LOB 1st
@@ -151,8 +149,7 @@ term_lists:
   vintage_ultimate_sets:        # booster sets from the 2004–2011 Ultimate Rare era
     match: token
     terms: [SOD, RDS, FET, TLM, CRV, EEN, SOI, EOJ, POTD, CDIP, STON, FOTB, TAEV,
-            GLAS, PTDN, LODT, TDGS, CSOC, CRMS, RGBT, ANPR, SOVR, ABPF, TSHD,
-            DREV, STBL, STOR, EXVC]
+            GLAS, PTDN, LODT, TDGS, CSOC, CRMS, RGBT, ANPR]
 
   asian_english:
     - asian english
@@ -161,6 +158,7 @@ term_lists:
     - アジア
     - 亜英
     - 亜版
+    - 旧アジア
     - "re:-ae\\d{3}"            # an Asian-English card number, e.g. SOD-AE010
 
   sealed:
@@ -285,7 +283,7 @@ sites:
 
   jdirect_fleamarket:                     # Yahoo! Flea Market, read through Buyee (Yahoo Japan itself is blocked in the UK)
     type: page
-    enabled: false
+    enabled: true
     label: JDirect Fleamarket (Buyee)
     language: ja
     currency: JPY
@@ -296,7 +294,7 @@ sites:
 
   yahoo_auctions_jp:                      # JDirectItems Auction (Yahoo! Auctions Japan) through Buyee
     type: page
-    enabled: false
+    enabled: true
     label: JDirect Auction (Buyee)
     language: ja
     currency: JPY
@@ -307,7 +305,7 @@ sites:
 
   rakuma:
     type: page
-    enabled: false
+    enabled: true
     label: Rakuma
     language: ja
     currency: JPY
@@ -351,7 +349,7 @@ notifications:
     chat_id: ${TELEGRAM_CHAT_ID}
 
   ntfy:                         # free push app, no account: https://ntfy.sh
-    enabled: false
+    enabled: true
     server: https://ntfy.sh
     topic: ${NTFY_TOPIC}        # pick a long random name — anyone who knows it can read your alerts
 
