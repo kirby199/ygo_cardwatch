@@ -1,0 +1,78 @@
+# Runs CardWatch on GitHub's servers every ~5 minutes. Nothing needs to be on at home.
+name: CardWatch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"        # GitHub treats this as "about every 5 minutes"; busy periods run late
+  workflow_dispatch:              # adds a "Run workflow" button for testing
+
+permissions:
+  contents: read
+  actions: write                  # only used to tidy old caches and keep the schedule enabled
+
+concurrency:                      # never let two checks overlap
+  group: cardwatch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CARDWATCH_PRIVATE_LOGS: "1"          # logs on a public repo are public: keep listing titles out of them
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      EMAIL_USERNAME: ${{ secrets.EMAIL_USERNAME }}
+      EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      CARDWATCH_CONFIG: ${{ secrets.CARDWATCH_CONFIG }}   # optional: private config (see README)
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -q -r requirements.txt
+
+      - name: Install a browser (only if a site in config.yaml uses browser mode)
+        run: |
+          if python run.py needs-browser; then
+            pip install -q playwright && playwright install --with-deps chromium
+          fi
+
+      - name: Restore the memory of listings already seen
+        uses: actions/cache/restore@v4
+        with:
+          path: state/cardwatch.db
+          key: cardwatch-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cardwatch-state-
+
+      - name: Check for new listings
+        run: python run.py once --passes ${{ vars.CARDWATCH_PASSES || 1 }} --gap 100
+
+      - name: Save the memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state/cardwatch.db
+          key: cardwatch-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Tidy up old saved memories (keep the newest 3)
+        if: always()
+        continue-on-error: true
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key cardwatch-state- --sort created_at --order desc \
+            --limit 100 --json id --jq '.[3:][].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+
+      - name: Keep the schedule alive (GitHub pauses schedules on repos with no activity for 60 days)
+        if: always()
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/watch.yml/enable"
